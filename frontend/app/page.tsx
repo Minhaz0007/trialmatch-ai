@@ -1,5 +1,6 @@
 import PatientForm from "./components/PatientForm";
 import SeedPanel from "./components/SeedPanel";
+import ApiKeyPanel from "./components/ApiKeyPanel";
 
 const STACK = [
   {
@@ -32,7 +33,7 @@ const STEPS = [
   {
     n: "01",
     title: "Parse Profile",
-    desc: "FHIR R4 bundle or manual input is parsed into a structured PatientProfile.",
+    desc: "FHIR R4 bundle or manual input is parsed into a structured PatientProfile with ICD-10 codes, labs, and history.",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -42,7 +43,7 @@ const STEPS = [
   {
     n: "02",
     title: "Semantic Retrieval",
-    desc: "Cosine similarity search across 300+ embedded trial eligibility criteria chunks.",
+    desc: "Cosine similarity search across 300+ embedded eligibility criteria chunks — with automatic broadening retry on empty results.",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -52,7 +53,7 @@ const STEPS = [
   {
     n: "03",
     title: "AI Eligibility Check",
-    desc: "Llama 3.3 70B evaluates each inclusion and exclusion criterion with structured output.",
+    desc: "Llama 3.3 70B evaluates each inclusion and exclusion criterion with structured output and confidence scoring.",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -62,7 +63,7 @@ const STEPS = [
   {
     n: "04",
     title: "RAGAS Evaluation",
-    desc: "Context precision, faithfulness, and answer relevance are scored for each match.",
+    desc: "Context precision, faithfulness, and answer relevance are scored for each match using LLM-based evaluation.",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -79,7 +80,9 @@ export default function HomePage() {
         {/* Subtle grid overlay */}
         <div className="absolute inset-0 hero-grid opacity-100 pointer-events-none" />
         {/* Radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(59,130,246,0.18),transparent)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(59,130,246,0.22),transparent)] pointer-events-none" />
+        {/* Second soft glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_80%_at_80%_100%,rgba(99,102,241,0.10),transparent)] pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-20 text-center">
           {/* Tag */}
@@ -140,12 +143,12 @@ export default function HomePage() {
             <span className="text-xs text-slate-400 shrink-0">One-time configuration</span>
           </div>
 
-          {/* Setup description */}
           <p className="text-sm text-slate-500 mb-5 max-w-2xl">
-            Upload a ClinicalTrials.gov JSON file to seed the trial index. The database auto-seeds on backend startup.
+            Complete both steps below to enable patient matching. The database auto-seeds on backend startup if an S3 backup exists.
           </p>
 
-          <div className="max-w-lg">
+          <div className="grid sm:grid-cols-2 gap-4 max-w-2xl">
+            <ApiKeyPanel />
             <SeedPanel />
           </div>
         </section>
@@ -161,7 +164,7 @@ export default function HomePage() {
             {/* Form */}
             <div className="lg:col-span-3 card">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center">
+                <div className="w-9 h-9 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center shrink-0">
                   <svg className="w-4.5 h-4.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
@@ -262,6 +265,22 @@ export default function HomePage() {
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Architecture note */}
+          <div className="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 bg-slate-200 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                <span className="font-semibold text-slate-700">LangGraph orchestration</span> — Each step runs as an independent agent node in a directed state graph.
+                The retrieval node includes automatic retry with query broadening when 0 candidates are found.
+                Eligibility checking uses <span className="font-semibold text-slate-700">structured output</span> with exponential backoff and model fallback.
+              </p>
+            </div>
           </div>
         </section>
 

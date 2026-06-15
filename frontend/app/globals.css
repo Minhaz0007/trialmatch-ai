@@ -52,6 +52,9 @@
   .card-glass {
     @apply bg-white/80 backdrop-blur-sm rounded-2xl border border-white/60 shadow-sm p-6;
   }
+  .card-highlighted {
+    @apply card ring-2 ring-blue-500/20 border-blue-200;
+  }
 
   /* ── Buttons ── */
   .btn {
@@ -70,6 +73,10 @@
   }
   .btn-ghost {
     @apply btn bg-transparent hover:bg-slate-100 text-slate-600 px-3 py-2 text-sm;
+  }
+  .btn-success {
+    @apply btn bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white
+           focus-visible:ring-emerald-500 px-5 py-2.5 text-sm shadow-sm;
   }
   .btn-sm { @apply px-3 py-1.5 text-xs; }
   .btn-lg { @apply px-6 py-3 text-base; }
@@ -94,6 +101,7 @@
   .badge-blue      { @apply badge bg-blue-50 text-blue-700 ring-1 ring-blue-200; }
   .badge-slate     { @apply badge bg-slate-100 text-slate-600; }
   .badge-offline   { @apply badge bg-slate-100 text-slate-500 ring-1 ring-slate-200; }
+  .badge-violet    { @apply badge bg-violet-50 text-violet-700 ring-1 ring-violet-200; }
 
   /* ── Tabs ── */
   .tab-bar    { @apply flex bg-slate-100 rounded-xl p-1 gap-1; }
@@ -131,6 +139,23 @@
   .progress-fill-emerald { @apply h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full; }
   .progress-fill-amber   { @apply h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full; }
   .progress-fill-red     { @apply h-full bg-gradient-to-r from-red-400 to-red-500 rounded-full; }
+
+  /* ── Skeleton / shimmer ── */
+  .skeleton {
+    @apply rounded-lg bg-slate-200 animate-shimmer;
+  }
+  .skeleton-text { @apply skeleton h-3 w-full; }
+  .skeleton-sm   { @apply skeleton h-3 w-24; }
+  .skeleton-lg   { @apply skeleton h-5 w-48; }
+
+  /* ── Alert / Notice ── */
+  .alert-info    { @apply flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-700; }
+  .alert-warning { @apply flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-700; }
+  .alert-error   { @apply flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700; }
+  .alert-success { @apply flex items-start gap-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700; }
+
+  /* ── Divider ── */
+  .divider { @apply h-px bg-slate-200 my-4; }
 }
 
 @layer utilities {
@@ -148,6 +173,9 @@
   .gradient-text-warm {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-indigo-300;
   }
+  .gradient-text-emerald {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400;
+  }
 
   .hero-grid {
     background-image:
@@ -156,16 +184,53 @@
     background-size: 40px 40px;
   }
 
+  /* Subtle dot grid for sections */
+  .dot-grid {
+    background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Gradient border utility */
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
   .animate-fade-in   { animation: fadeIn 0.35s ease-out; }
   .animate-slide-up  { animation: slideUp 0.3s ease-out; }
   .animate-slide-in  { animation: slideIn 0.25s ease-out; }
   .animate-pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+  .animate-shimmer   { animation: shimmer 1.6s ease-in-out infinite; }
+  .animate-scale-in  { animation: scaleIn 0.2s ease-out; }
+  .animate-count-up  { animation: countUp 0.6s ease-out; }
 }
 
 @keyframes fadeIn  { from { opacity: 0; }                        to { opacity: 1; } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slideIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50%       { opacity: 0.5; transform: scale(0.85); }
+}
+@keyframes shimmer {
+  0%   { background-color: #e2e8f0; }
+  50%  { background-color: #f1f5f9; }
+  100% { background-color: #e2e8f0; }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(6px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
