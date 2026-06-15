@@ -36,13 +36,14 @@ def retrieve_trials(
         include=["documents", "metadatas", "distances"],
     )
 
-    candidates: list[TrialCandidate] = []
+    seen: dict[str, TrialCandidate] = {}
     documents = results.get("documents", [[]])[0]
     metadatas = results.get("metadatas", [[]])[0]
     distances = results.get("distances", [[]])[0]
 
     for doc, meta, dist in zip(documents, metadatas, distances):
         similarity = max(0.0, 1.0 - float(dist))
+        nct_id = meta.get("nct_id", "UNKNOWN")
 
         conditions_raw = meta.get("conditions", "[]")
         if isinstance(conditions_raw, str):
@@ -62,19 +63,22 @@ def retrieve_trials(
         else:
             locations_list = locations_raw
 
-        candidates.append(
-            TrialCandidate(
-                nct_id=meta.get("nct_id", "UNKNOWN"),
-                title=meta.get("title", "Unknown Trial"),
-                phase=meta.get("phase") or None,
-                sponsor=meta.get("sponsor") or None,
-                conditions=conditions_list,
-                eligibility_criteria=doc,
-                locations=locations_list,
-                similarity_score=round(similarity, 4),
-            )
+        candidate = TrialCandidate(
+            nct_id=nct_id,
+            title=meta.get("title", "Unknown Trial"),
+            phase=meta.get("phase") or None,
+            sponsor=meta.get("sponsor") or None,
+            conditions=conditions_list,
+            eligibility_criteria=doc,
+            locations=locations_list,
+            similarity_score=round(similarity, 4),
         )
 
+        # Deduplicate by nct_id — keep the chunk with highest similarity score
+        if nct_id not in seen or similarity > seen[nct_id].similarity_score:
+            seen[nct_id] = candidate
+
+    candidates = sorted(seen.values(), key=lambda c: c.similarity_score, reverse=True)
     return candidates
 
 

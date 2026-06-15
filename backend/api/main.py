@@ -5,6 +5,7 @@ import logging
 import os
 import time
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
@@ -40,10 +41,21 @@ logger = logging.getLogger("trialmatch")
 
 limiter = Limiter(key_func=get_remote_address)
 
+_startup_time = datetime.now(timezone.utc)
+_match_count = 0
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await _auto_seed_from_s3()
+    yield
+
+
 app = FastAPI(
     title="TrialMatch AI",
     description="Clinical trial patient matching using multi-agent RAG",
-    version="1.0.0",
+    version="1.1.0",
+    lifespan=lifespan,
 )
 
 app.state.limiter = limiter
@@ -192,10 +204,7 @@ async def logging_middleware(request: Request, call_next):
     return response
 
 
-# ── Startup ────────────────────────────────────────────────────────────────────
-
-@app.on_event("startup")
-async def auto_seed_from_s3():
+async def _auto_seed_from_s3():
     """On startup, if ChromaDB is empty, restore from S3 trials.json."""
     count = collection_count()
     if count > 0:
@@ -241,7 +250,21 @@ async def health_check():
         "chroma_collection_count": count,
         "groq_key_set": bool(groq_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "version": "1.0.0",
+        "version": "1.1.0",
+    }
+
+
+@app.get("/stats")
+async def get_stats():
+    """Return aggregate system statistics for the dashboard."""
+    count = collection_count()
+    uptime_seconds = (datetime.now(timezone.utc) - _startup_time).total_seconds()
+    return {
+        "trial_chunks_indexed": count,
+        "total_matches_served": _match_count,
+        "uptime_seconds": round(uptime_seconds, 1),
+        "started_at": _startup_time.isoformat(),
+        "version": "1.1.0",
     }
 
 
@@ -274,6 +297,9 @@ async def match_patient(
 
     processing_time = round(time.monotonic() - start, 3)
     profile = final_state["patient_profile"]
+
+    global _match_count
+    _match_count += 1
 
     return MatchResponse(
         patient_id=profile.patient_id if profile else "unknown",

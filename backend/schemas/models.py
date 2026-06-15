@@ -1,6 +1,6 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Literal, List, Dict, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class PatientProfile(BaseModel):
@@ -24,6 +24,11 @@ class TrialCandidate(BaseModel):
     locations: List[str]
     similarity_score: float
 
+    @field_validator("similarity_score")
+    @classmethod
+    def clamp_similarity(cls, v: float) -> float:
+        return round(max(0.0, min(1.0, v)), 4)
+
 
 class CriterionResult(BaseModel):
     criterion: str
@@ -39,6 +44,11 @@ class EligibilityResult(BaseModel):
     confidence: float
     summary: str
 
+    @field_validator("confidence")
+    @classmethod
+    def clamp_confidence(cls, v: float) -> float:
+        return round(max(0.0, min(1.0, v)), 4)
+
 
 class RagasScore(BaseModel):
     context_precision: float
@@ -46,12 +56,17 @@ class RagasScore(BaseModel):
     answer_relevance: float
     overall_score: float
 
+    @field_validator("context_precision", "faithfulness", "answer_relevance", "overall_score")
+    @classmethod
+    def clamp_score(cls, v: float) -> float:
+        return round(max(0.0, min(1.0, v)), 4)
+
 
 class MatchResult(BaseModel):
     trial: TrialCandidate
     eligibility: EligibilityResult
     ragas: Optional[RagasScore] = None
-    matched_at: datetime = Field(default_factory=datetime.utcnow)
+    matched_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class PatientInput(BaseModel):
@@ -61,6 +76,7 @@ class PatientInput(BaseModel):
     conditions: Optional[List[str]] = None
     medications: Optional[List[str]] = None
     labs: Optional[Dict[str, float]] = None
+    medical_history: Optional[List[str]] = None
 
 
 class MatchResponse(BaseModel):

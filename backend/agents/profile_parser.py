@@ -17,7 +17,7 @@ def parse_patient_profile(patient_input: PatientInput) -> PatientProfile:
         icd10_codes=[],
         medications=patient_input.medications or [],
         labs=patient_input.labs or {},
-        medical_history=[],
+        medical_history=patient_input.medical_history or [],
     )
 
 

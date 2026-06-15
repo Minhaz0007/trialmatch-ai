@@ -24,7 +24,7 @@ def test_health_endpoint(client):
 def test_health_returns_version(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json()["version"] == "1.0.0"
+    assert response.json()["version"] == "1.1.0"
 
 
 def test_match_missing_body(client):

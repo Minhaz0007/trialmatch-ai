@@ -7,6 +7,15 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 interface LabEntry { key: string; value: string; }
 
+const SAMPLE_PATIENT = {
+  age: "58",
+  sex: "female",
+  conditions: ["Type 2 diabetes mellitus", "Hypertension"],
+  medications: ["metformin 1000mg", "lisinopril 10mg"],
+  labs: [{ key: "HbA1c", value: "8.4" }, { key: "eGFR", value: "62" }],
+  history: ["Diagnosed with T2DM 8 years ago", "Managed hypertension for 5 years"],
+};
+
 export default function PatientForm() {
   const router = useRouter();
   const [tab, setTab] = useState<"manual" | "fhir">("manual");
@@ -21,6 +30,8 @@ export default function PatientForm() {
   const [medInput, setMedInput] = useState("");
   const [medications, setMedications] = useState<string[]>([]);
   const [labs, setLabs] = useState<LabEntry[]>([]);
+  const [histInput, setHistInput] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
 
   // FHIR
   const [dragOver, setDragOver] = useState(false);
@@ -34,6 +45,16 @@ export default function PatientForm() {
   };
   const removeTag = (i: number, list: string[], set: (v: string[]) => void) =>
     set(list.filter((_, idx) => idx !== i));
+
+  const fillSample = () => {
+    setAge(SAMPLE_PATIENT.age);
+    setSex(SAMPLE_PATIENT.sex);
+    setConditions(SAMPLE_PATIENT.conditions);
+    setMedications(SAMPLE_PATIENT.medications);
+    setLabs(SAMPLE_PATIENT.labs);
+    setHistory(SAMPLE_PATIENT.history);
+    setError(null);
+  };
 
   const handleFhir = useCallback((f: File) => {
     if (!f.name.endsWith(".json")) { setError("Upload a .json FHIR bundle."); return; }
@@ -72,6 +93,7 @@ export default function PatientForm() {
           conditions: conditions.length ? conditions : undefined,
           medications: medications.length ? medications : undefined,
           labs: Object.keys(labsObj).length ? labsObj : undefined,
+          medical_history: history.length ? history : undefined,
         };
       }
 
@@ -109,6 +131,8 @@ export default function PatientForm() {
     </div>
   );
 
+  const hasManualData = age || conditions.length > 0 || medications.length > 0 || labs.length > 0 || history.length > 0;
+
   return (
     <div className="space-y-5">
       {/* Tab switcher */}
@@ -123,6 +147,21 @@ export default function PatientForm() {
 
       {tab === "manual" ? (
         <div className="space-y-5 animate-fade-in">
+          {/* Quick fill */}
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-slate-400">Fill in patient details below</p>
+            <button
+              type="button"
+              onClick={fillSample}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition-all"
+            >
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Quick fill sample
+            </button>
+          </div>
+
           {/* Demographics */}
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -239,6 +278,45 @@ export default function PatientForm() {
               Add lab value
             </button>
           </div>
+
+          {/* Medical History */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+              Medical History <span className="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text" value={histInput}
+                onChange={(e) => setHistInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTag(histInput, history, setHistory);
+                    setHistInput("");
+                  }
+                }}
+                placeholder="e.g. MI 2018, CABG 2019"
+                className="input flex-1"
+              />
+              <button type="button" className="btn-secondary shrink-0"
+                onClick={() => { addTag(histInput, history, setHistory); setHistInput(""); }}>
+                Add
+              </button>
+            </div>
+            {history.length > 0 && (
+              <TagList items={history} set={setHistory} color="bg-slate-50 text-slate-600 border-slate-200" />
+            )}
+          </div>
+
+          {/* Field count indicator */}
+          {hasManualData && (
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <svg className="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+              </svg>
+              {[age && "age", conditions.length && `${conditions.length} condition${conditions.length > 1 ? "s" : ""}`, medications.length && `${medications.length} medication${medications.length > 1 ? "s" : ""}`, labs.length && `${labs.length} lab${labs.length > 1 ? "s" : ""}`, history.length && `${history.length} history item${history.length > 1 ? "s" : ""}`].filter(Boolean).join(" · ")} entered
+            </div>
+          )}
         </div>
       ) : (
         <div className="animate-fade-in">
@@ -262,6 +340,12 @@ export default function PatientForm() {
                 </svg>
                 <p className="font-semibold text-emerald-700">{fhirName}</p>
                 <p className="text-sm text-emerald-600 mt-1">FHIR bundle loaded — ready to match</p>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setFhirName(null); setFhirJson(null); }}
+                  className="mt-3 text-xs text-emerald-600 hover:text-emerald-800 underline"
+                >
+                  Remove file
+                </button>
               </>
             ) : (
               <>
@@ -273,12 +357,12 @@ export default function PatientForm() {
               </>
             )}
           </div>
-          <p className="text-xs text-slate-400 mt-2">Supports Synthea-generated FHIR R4 Bundle format</p>
+          <p className="text-xs text-slate-400 mt-2">Supports Synthea-generated FHIR R4 Bundle format · Patient, Condition, MedicationRequest, Observation resources</p>
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+        <div className="alert-error text-sm">
           <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -304,6 +388,12 @@ export default function PatientForm() {
           </>
         )}
       </button>
+
+      {loading && (
+        <div className="text-center text-xs text-slate-400 animate-pulse">
+          Running 5-node LangGraph pipeline · typically takes 6–10 seconds
+        </div>
+      )}
     </div>
   );
 }
