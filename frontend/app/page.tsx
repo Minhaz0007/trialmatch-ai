@@ -1,5 +1,4 @@
 import PatientForm from "./components/PatientForm";
-import ApiKeyPanel from "./components/ApiKeyPanel";
 import SeedPanel from "./components/SeedPanel";
 
 const STACK = [
@@ -143,12 +142,10 @@ export default function HomePage() {
 
           {/* Setup description */}
           <p className="text-sm text-slate-500 mb-5 max-w-2xl">
-            Complete both steps once. Your Groq key enables AI analysis; the database holds the trial index.
-            The database auto-seeds on backend startup — the button is for manual refresh or custom datasets.
+            Upload a ClinicalTrials.gov JSON file to seed the trial index. The database auto-seeds on backend startup.
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <ApiKeyPanel />
+          <div className="max-w-lg">
             <SeedPanel />
           </div>
         </section>
