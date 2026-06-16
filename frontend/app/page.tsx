@@ -80,7 +80,7 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.25),transparent)] pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_60%_at_85%_110%,rgba(99,102,241,0.12),transparent)] pointer-events-none" />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-24 text-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-24 text-center">
           {/* Tag */}
           <div className="inline-flex items-center gap-2 bg-white/8 border border-white/12 text-blue-200 text-xs font-medium px-4 py-1.5 rounded-full mb-8 backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-dot" />
@@ -117,7 +117,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-14">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-14">
 
         {/* ── Trial Data ── */}
         <section>
@@ -127,7 +127,7 @@ export default function HomePage() {
             <span className="text-xs text-slate-400 shrink-0">One-time setup</span>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-6 max-w-2xl items-start">
+          <div className="grid sm:grid-cols-2 gap-6 items-start">
             <SeedPanel />
             <div className="space-y-4">
               <div className="rounded-2xl border border-blue-200/60 bg-gradient-to-br from-blue-50 to-indigo-50/60 p-5">
