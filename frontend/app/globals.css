@@ -30,7 +30,7 @@
   }
 
   body {
-    background: var(--bg);
+    background: #f4f6f9;
     color: var(--text-1);
     min-height: 100vh;
   }
@@ -44,10 +44,10 @@
 @layer components {
   /* ── Cards ── */
   .card {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6;
+    @apply bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_4px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.04)] p-6;
   }
   .card-hover {
-    @apply card transition-all duration-200 hover:shadow-md hover:-translate-y-0.5;
+    @apply card transition-all duration-200 hover:shadow-[0_2px_8px_rgba(0,0,0,0.06),0_8px_20px_rgba(0,0,0,0.06)] hover:-translate-y-0.5;
   }
   .card-glass {
     @apply bg-white/80 backdrop-blur-sm rounded-2xl border border-white/60 shadow-sm p-6;
@@ -116,10 +116,10 @@
 
   /* ── Section header ── */
   .section-header {
-    @apply flex items-center gap-3 mb-5;
+    @apply flex items-center gap-3 mb-6;
   }
   .section-title {
-    @apply text-xs font-bold text-slate-500 uppercase tracking-widest;
+    @apply text-xs font-bold text-slate-400 uppercase tracking-[0.12em] shrink-0;
   }
   .section-divider {
     @apply flex-1 h-px bg-gradient-to-r from-slate-200 to-transparent;

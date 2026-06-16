@@ -12,19 +12,19 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "TrialMatch AI — Clinical Trial Patient Matching",
   description:
-    "Multi-agent RAG system that matches patients to recruiting clinical trials in seconds using LangGraph, Groq Llama 3.3, semantic vector search, and RAGAS evaluation.",
-  keywords: ["clinical trials", "patient matching", "AI", "RAG", "LangGraph", "Groq", "healthcare", "FHIR"],
+    "Multi-agent RAG system that matches patients to recruiting clinical trials in seconds using semantic vector search and structured AI eligibility analysis.",
+  keywords: ["clinical trials", "patient matching", "AI", "RAG", "healthcare", "FHIR"],
   authors: [{ name: "Minhaz Uddin" }],
   openGraph: {
     title: "TrialMatch AI — Clinical Trial Patient Matching",
-    description: "Match patients to recruiting clinical trials in ~8 seconds using multi-agent RAG and free AI inference.",
+    description: "Match patients to recruiting clinical trials in seconds using multi-agent RAG and AI eligibility analysis.",
     type: "website",
     siteName: "TrialMatch AI",
   },
   twitter: {
     card: "summary_large_image",
     title: "TrialMatch AI",
-    description: "Match patients to recruiting clinical trials in ~8 seconds using multi-agent RAG.",
+    description: "Match patients to recruiting clinical trials in seconds using multi-agent RAG.",
   },
 };
 
@@ -33,11 +33,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable}>
       <body className="font-sans antialiased min-h-screen bg-slate-50 flex flex-col">
         {/* Navbar */}
-        <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.05)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             {/* Logo */}
             <a href="/" className="flex items-center gap-2.5 shrink-0 group">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-sm group-hover:shadow-blue-200 group-hover:shadow-md transition-shadow duration-200">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-sm group-hover:shadow-blue-200 group-hover:shadow-md transition-all duration-200">
                 <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                 </svg>
@@ -48,18 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </a>
 
-            {/* Live status badges */}
+            {/* System status */}
             <NavStatus />
 
-            {/* Right actions */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="hidden md:flex items-center gap-1.5">
-                {["LangGraph", "Groq", "RAGAS"].map((t) => (
-                  <span key={t} className="text-xs text-slate-400 font-medium px-2 py-0.5 bg-slate-100 rounded-md">
-                    {t}
-                  </span>
-                ))}
-              </div>
+            {/* GitHub link */}
+            <div className="shrink-0">
               <a
                 href="https://github.com/Minhaz0007/trialmatch-ai"
                 target="_blank"
@@ -80,8 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* Footer */}
         <footer className="border-t border-slate-200 bg-white mt-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm text-slate-500">
                 <div className="w-5 h-5 bg-gradient-to-br from-blue-500 to-blue-700 rounded flex items-center justify-center shrink-0">
                   <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -90,15 +83,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <span className="font-semibold text-slate-700">TrialMatch AI</span>
                 <span className="text-slate-300">·</span>
-                <span>Built by <strong className="text-slate-700">Minhaz Uddin</strong></span>
+                <span>
+                  Built by{" "}
+                  <a
+                    href="https://github.com/Minhaz0007"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-slate-700 hover:text-blue-600 transition-colors"
+                  >
+                    Minhaz Uddin
+                  </a>
+                </span>
                 <span className="text-slate-300 hidden sm:inline">·</span>
                 <span className="hidden sm:inline text-xs text-slate-400">Apache 2.0</span>
               </div>
-              <div className="flex items-center gap-3">
-                <p className="text-xs bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full font-medium">
-                  ⚠ Research prototype · Synthetic data · Not for clinical use
-                </p>
-              </div>
+              <p className="text-xs bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full font-medium">
+                Research prototype · Not for clinical use
+              </p>
             </div>
           </div>
         </footer>
