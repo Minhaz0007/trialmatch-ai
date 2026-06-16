@@ -145,9 +145,7 @@ export default function ResultsPage() {
               <span className="text-slate-300">·</span>
               <span className="text-xs text-slate-500">{data.total_trials_searched} candidates searched</span>
               <span className="text-slate-300">·</span>
-              <span className="text-xs text-slate-500">{data.processing_time_seconds.toFixed(1)}s</span>
-              <span className="text-slate-300">·</span>
-              <span className="text-xs text-slate-400 font-mono">trace: {data.trace_id.slice(0, 8)}</span>
+              <span className="text-xs text-slate-500">completed in {data.processing_time_seconds.toFixed(1)}s</span>
             </div>
           </div>
 
